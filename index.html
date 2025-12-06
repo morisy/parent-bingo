@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Bingo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #5a67d8;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .start-screen p {
+            font-size: 1.2em;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .bingo-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .bingo-cell {
+            aspect-ratio: 1;
+            border: 3px solid #e2e8f0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            font-size: 0.9em;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bingo-cell:hover {
+            transform: scale(1.05);
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .bingo-cell.free {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .bingo-cell.checked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #5a67d8;
+        }
+
+        .bingo-cell.checked::after {
+            content: '✓';
+            position: absolute;
+            font-size: 3em;
+            opacity: 0.2;
+            transform: rotate(-15deg);
+        }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 10px 25px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .share-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e2e8f0;
+            text-align: center;
+        }
+
+        .share-url {
+            background: #f7fafc;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 10px 0;
+            word-break: break-all;
+            font-family: monospace;
+            color: #4a5568;
+        }
+
+        .winner-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #f093fb, #f5576c, #667eea, #764ba2);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite, pulse 1s ease infinite;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        @media (max-width: 600px) {
+            .bingo-cell {
+                font-size: 0.7em;
+                padding: 5px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Parent Bingo 🎯</h1>
+        
+        <div id="startScreen" class="start-screen">
+            <p>Welcome to Parent Bingo! Click the button below to generate your unique bingo card filled with classic parent phrases.</p>
+            <button class="generate-btn" onclick="generateNewCard()">Generate My Bingo Card</button>
+        </div>
+
+        <div id="gameArea" style="display: none;">
+            <div id="bingoGrid" class="bingo-grid"></div>
+            
+            <div class="controls">
+                <button class="control-btn" onclick="generateNewCard()">New Card</button>
+                <button class="control-btn" onclick="clearCard()">Clear Card</button>
+                <button class="control-btn" onclick="copyShareLink()">Copy Share Link</button>
+            </div>
+
+            <div class="share-section">
+                <p style="color: #718096;">Share this card:</p>
+                <div id="shareUrl" class="share-url"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let phrases = [];
+        let currentCard = [];
+        let checkedCells = new Set();
+
+        async function loadPhrases() {
+            try {
+                const response = await fetch('parent-phrases.txt');
+                const text = await response.text();
+                phrases = text.split('\n').filter(line => line.trim() !== '');
+            } catch (error) {
+                console.error('Error loading phrases:', error);
+                phrases = [
+                    "Because I said so",
+                    "Were you born in a barn?",
+                    "Money doesn't grow on trees",
+                    "Don't make me turn this car around",
+                    "I'm not your maid"
+                ];
+            }
+        }
+
+        function encodeCard(indices) {
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            return indices.map(i => chars[i]).join('');
+        }
+
+        function decodeCard(hash) {
+            const chars = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            return hash.split('').map(c => chars.indexOf(c)).filter(i => i >= 0);
+        }
+
+        function generateNewCard() {
+            const shuffled = [...Array(phrases.length).keys()];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            
+            const cardIndices = shuffled.slice(0, 24);
+            cardIndices.splice(12, 0, -1);
+            
+            displayCard(cardIndices);
+            updateURL(cardIndices.filter(i => i !== -1));
+        }
+
+        function displayCard(indices) {
+            currentCard = indices;
+            const grid = document.getElementById('bingoGrid');
+            grid.innerHTML = '';
+            
+            indices.forEach((index, position) => {
+                const cell = document.createElement('div');
+                cell.className = 'bingo-cell';
+                
+                if (index === -1) {
+                    cell.className += ' free';
+                    cell.textContent = 'FREE';
+                    cell.dataset.index = -1;
+                } else {
+                    cell.textContent = phrases[index];
+                    cell.dataset.index = index;
+                }
+                
+                cell.dataset.position = position;
+                cell.onclick = () => toggleCell(position);
+                
+                const savedState = localStorage.getItem('bingoCard');
+                if (savedState) {
+                    const saved = JSON.parse(savedState);
+                    if (saved.card && saved.card.join(',') === indices.join(',') && saved.checked.includes(position)) {
+                        cell.classList.add('checked');
+                        checkedCells.add(position);
+                    }
+                }
+                
+                grid.appendChild(cell);
+            });
+            
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            
+            checkForWin();
+        }
+
+        function toggleCell(position) {
+            if (currentCard[position] === -1) return;
+            
+            const cell = document.querySelector(`[data-position="${position}"]`);
+            cell.classList.toggle('checked');
+            
+            if (checkedCells.has(position)) {
+                checkedCells.delete(position);
+            } else {
+                checkedCells.add(position);
+            }
+            
+            saveState();
+            checkForWin();
+        }
+
+        function saveState() {
+            localStorage.setItem('bingoCard', JSON.stringify({
+                card: currentCard,
+                checked: Array.from(checkedCells)
+            }));
+        }
+
+        function clearCard() {
+            checkedCells.clear();
+            document.querySelectorAll('.bingo-cell.checked').forEach(cell => {
+                cell.classList.remove('checked');
+            });
+            saveState();
+        }
+
+        function updateURL(indices) {
+            const hash = encodeCard(indices);
+            const url = new URL(window.location);
+            url.searchParams.set('card', hash);
+            window.history.replaceState({}, '', url);
+            
+            document.getElementById('shareUrl').textContent = url.toString();
+        }
+
+        function loadFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            const cardHash = params.get('card');
+            
+            if (cardHash) {
+                const indices = decodeCard(cardHash);
+                if (indices.length === 24) {
+                    indices.splice(12, 0, -1);
+                    displayCard(indices);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function checkForWin() {
+            const lines = [
+                [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+                [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+                [0,6,12,18,24], [4,8,12,16,20]
+            ];
+            
+            const hasWon = lines.some(line => 
+                line.every(pos => pos === 12 || checkedCells.has(pos))
+            );
+            
+            if (hasWon && !document.querySelector('.winner-animation')) {
+                const winner = document.createElement('div');
+                winner.className = 'winner-animation';
+                winner.textContent = 'BINGO!';
+                document.body.appendChild(winner);
+                setTimeout(() => winner.remove(), 3000);
+            }
+        }
+
+        function copyShareLink() {
+            const url = document.getElementById('shareUrl').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = originalText, 2000);
+            });
+        }
+
+        function loadSavedState() {
+            const saved = localStorage.getItem('bingoCard');
+            if (saved) {
+                const state = JSON.parse(saved);
+                if (state.card) {
+                    displayCard(state.card);
+                    checkedCells = new Set(state.checked || []);
+                    state.checked.forEach(pos => {
+                        const cell = document.querySelector(`[data-position="${pos}"]`);
+                        if (cell) cell.classList.add('checked');
+                    });
+                    updateURL(state.card.filter(i => i !== -1));
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        window.onload = async function() {
+            await loadPhrases();
+            
+            if (!loadFromURL()) {
+                loadSavedState();
+            }
+        };
+    </script>
+</body>
+</html>
